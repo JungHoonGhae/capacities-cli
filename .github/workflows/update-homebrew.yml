@@ -14,22 +14,14 @@ jobs:
   update-homebrew:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Doppler CLI
-        uses: dopplerhq/cli-action@v3
-
-      - name: Fetch Homebrew token
-        id: doppler
+      - name: Require Homebrew tap token
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
-          set -euo pipefail
-          TOKEN=$(doppler secrets get HOMEBREW_TAP_TOKEN --plain 2>/dev/null)
-          if [ -z "$TOKEN" ]; then
-            echo "::error::HOMEBREW_TAP_TOKEN not found in Doppler"
+          if [ -z "$HOMEBREW_TAP_TOKEN" ]; then
+            echo "::error::HOMEBREW_TAP_TOKEN secret is not set"
             exit 1
           fi
-          echo "::add-mask::$TOKEN"
-          echo "HOMEBREW_TAP_TOKEN=$TOKEN" >> "$GITHUB_OUTPUT"
-        env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN_GITHUB }}
 
       - name: Get version
         id: version
@@ -54,7 +46,7 @@ jobs:
       - name: Dispatch to homebrew-capacities-cli
         uses: peter-evans/repository-dispatch@v3
         with:
-          token: ${{ steps.doppler.outputs.HOMEBREW_TAP_TOKEN }}
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           repository: JungHoonGhae/homebrew-capacities-cli
           event-type: update-formula
           client-payload: |
