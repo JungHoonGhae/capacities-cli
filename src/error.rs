@@ -183,10 +183,7 @@ mod tests {
         };
         let json = e.to_json();
         assert_eq!(json["error"]["type"], "api");
-        assert!(json["error"]["message"]
-            .as_str()
-            .unwrap()
-            .contains("403"));
+        assert!(json["error"]["message"].as_str().unwrap().contains("403"));
     }
 }
 
